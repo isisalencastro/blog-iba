@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Blog da IBA Estúdio</title>
+<link>https://blog.ibaestudio.com/</link>
+<description>Como a IBA Estúdio pensa e constrói: sites, sistemas, automação e IA na operação de empresas do RS.</description>
+<language>pt-BR</language>
+<lastBuildDate>Sun, 04 Oct 2026 12:00:00 -0300</lastBuildDate>
+<atom:link href="https://blog.ibaestudio.com/rss.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>Jogos IBA: três jogos diários, abertos e sem cadastro</title>
+<link>https://blog.ibaestudio.com/artigos/jogos-iba-tres-jogos-diarios.html</link>
+<guid isPermaLink="true">https://blog.ibaestudio.com/artigos/jogos-iba-tres-jogos-diarios.html</guid>
+<pubDate>Sun, 04 Oct 2026 12:00:00 -0300</pubDate>
+<description>O Nó do dia, a Conta do dia e o Retângulo do dia: um desafio novo por dia, igual para todo mundo, que abre no navegador. Como cada um funciona e o que existe por trás.</description>
+</item>
+</channel>
+</rss>

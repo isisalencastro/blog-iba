@@ -16,7 +16,7 @@ const PAGINAS = [
   "index.html",
   "artigos/jogos-iba-tres-jogos-diarios.html",
 ];
-const OBRIGATORIOS = [...PAGINAS, "styles.css", "sitemap.xml", "robots.txt", "favicon.ico",
+const OBRIGATORIOS = [...PAGINAS, "styles.css", "sitemap.xml", "rss.xml", "robots.txt", "favicon.ico",
   "assets/img/logo-iba.png", "assets/img/favicon-32.png",
   "assets/fonts/archivo-latin-wght-normal.woff2", "assets/fonts/inter-latin-wght-normal.woff2"];
 
@@ -91,6 +91,22 @@ const noMapa = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const esperado = PAGINAS.map((p) => (p === "index.html" ? "https://blog.ibaestudio.com/" : `https://blog.ibaestudio.com/${p}`));
 for (const url of esperado) if (!noMapa.includes(url)) erro("sitemap", `falta ${url}`);
 for (const url of noMapa) if (!esperado.includes(url)) erro("sitemap", `sobra ${url}`);
+
+// ------------------------------------------------------------------ 5b. rss alinhado com as paginas
+const rss = readFileSync(join(RAIZ, "rss.xml"), "utf8");
+const noFeed = [...rss.matchAll(/<link>(https:\/\/blog\.ibaestudio\.com\/[^<]*)<\/link>/g)]
+  .map((m) => m[1])
+  .filter((u) => u !== "https://blog.ibaestudio.com/");
+const artigosEsperados = PAGINAS.filter((p) => p.startsWith("artigos/"))
+  .map((p) => `https://blog.ibaestudio.com/${p}`);
+for (const url of artigosEsperados) if (!noFeed.includes(url)) erro("rss", `falta ${url}`);
+for (const url of noFeed) if (!artigosEsperados.includes(url)) erro("rss", `sobra ${url}`);
+if (!rss.includes('rel="self" type="application/rss+xml"')) erro("rss", "sem atom:link self");
+if (!/^\s*<pubDate>[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} -0300<\/pubDate>/m.test(rss))
+  erro("rss", "pubDate fora do formato RFC 822");
+for (const [rel, fonte] of htmls) {
+  if (!fonte.includes('type="application/rss+xml"')) erro("descoberta do feed", `sem link alternate em ${rel}`);
+}
 
 // ------------------------------------------------------------------ 6. css: acessibilidade
 const css = readFileSync(join(RAIZ, "styles.css"), "utf8");

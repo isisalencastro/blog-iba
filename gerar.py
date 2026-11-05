@@ -195,6 +195,7 @@ def cabecalho(titulo: str, descricao: str, caminho: str, imagem: str | None,
   <title>{html.escape(titulo)}</title>
   <meta name="description" content="{html.escape(descricao)}" />
   <link rel="canonical" href="{DOMINIO}/{caminho}" />
+  <link rel="alternate" type="application/rss+xml" title="Blog da IBA Estúdio" href="{DOMINIO}/rss.xml" />
 
   <meta name="theme-color" content="#185cb6" />
   <meta property="og:type" content="{tipo}" />
@@ -356,6 +357,48 @@ def sitemap() -> str:
 """
 
 
+DIAS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+MESES_RFC = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def data_rfc(iso: str) -> str:
+    """AAAA-MM-DD vira o formato RFC 822 que o RSS 2.0 exige, sempre no fuso da casa."""
+    import datetime as dt
+
+    dia = dt.date.fromisoformat(iso)
+    return f"{DIAS[dia.weekday()]}, {dia.day:02d} {MESES_RFC[dia.month - 1]} {dia.year} 12:00:00 -0300"
+
+
+def feed() -> str:
+    """RSS 2.0 do blog: título, link, descrição e data saem da própria lista de ARTIGOS,
+    nunca de memória. No máximo 20 itens, o mais recente no topo."""
+    itens = []
+    for artigo in sorted(ARTIGOS, key=lambda a: a["data"], reverse=True)[:20]:
+        url = f"{DOMINIO}/artigos/{artigo['slug']}.html"
+        itens.append(f"""<item>
+<title>{html.escape(artigo['titulo'])}</title>
+<link>{url}</link>
+<guid isPermaLink="true">{url}</guid>
+<pubDate>{data_rfc(artigo['data'])}</pubDate>
+<description>{html.escape(artigo['resumo'])}</description>
+</item>""")
+    agora = data_rfc(ARTIGOS[0]["data"])
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Blog da IBA Estúdio</title>
+<link>{DOMINIO}/</link>
+<description>Como a IBA Estúdio pensa e constrói: sites, sistemas, automação e IA na operação de empresas do RS.</description>
+<language>pt-BR</language>
+<lastBuildDate>{agora}</lastBuildDate>
+<atom:link href="{DOMINIO}/rss.xml" rel="self" type="application/rss+xml"/>
+{chr(10).join(itens)}
+</channel>
+</rss>
+"""
+
+
 def main() -> None:
     for artigo in ARTIGOS:
         conferir_artigo(artigo)
@@ -380,9 +423,13 @@ def main() -> None:
     mapa.write_text(sitemap(), encoding="utf-8")
     escritos.append(mapa)
 
+    rss = RAIZ / "rss.xml"
+    rss.write_text(feed(), encoding="utf-8")
+    escritos.append(rss)
+
     for arquivo in escritos:
         print(f"escrito: {arquivo.relative_to(RAIZ)} ({arquivo.stat().st_size} bytes)")
-    print(f"artigos: {len(ARTIGOS)} | um índice, {len(ARTIGOS)} página(s) de artigo e o sitemap")
+    print(f"artigos: {len(ARTIGOS)} | um índice, {len(ARTIGOS)} página(s) de artigo, o sitemap e o rss")
 
 
 if __name__ == "__main__":
