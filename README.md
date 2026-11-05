@@ -33,6 +33,7 @@ página.
 | `gerar.py` | Todo o conteúdo e o casco das páginas. É a fonte da verdade do blog. |
 | `index.html` | Lista de artigos. Gerado. |
 | `sitemap.xml` | Gerado junto com as páginas, uma URL por artigo. |
+| `rss.xml` | Feed RSS 2.0 (`/rss.xml`). Gerado do mesmo `ARTIGOS`, no máximo 20 itens, o mais novo no topo. Todo `<head>` declara o feed em `link rel="alternate"`; `www.ibaestudio.com/rss.xml` e `/feed.xml` redirecionam para cá (no `vercel.json` do `ibaestudio-site`). Regra: artigo novo entra no feed na mesma leva em que vira página, porque feed que aponta link morto é pior que feed ausente. |
 | `verificar.mjs` | Sensor: arquivos, links internos, metatags, travessão, emoji, sitemap e contraste. |
 | `styles.css` | Folha única. Nenhum arquivo JS. |
 | `vercel.json` | Cabeçalhos de cache e de segurança. Sem build, sem rewrite. |
