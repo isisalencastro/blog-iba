@@ -1,72 +1,77 @@
-# Blog da IBA (`blog.ibaestudio.com`)
+# IBA Blog (`blog.ibaestudio.com`)
 
-Site estático, sem framework, sem JavaScript próprio e sem build: HTML, CSS e as capas dos jogos.
-Foi montado no padrão dos jogos da casa (fundo branco, Archivo nos títulos, Inter no corpo, laranja
-só em botão, sem emoji) e os artigos são escritos aqui dentro, em `gerar.py`.
+🇺🇸 English · 🇧🇷 [Leia em português](README.pt-BR.md)
 
-**No ar desde 04/10/2026** em `https://blog.ibaestudio.com` (projeto `blog-iba` na Vercel, ligado a
-este repositório: push no `main` publica sozinho). O DNS é um `CNAME blog` na Cloudflare. O link
-"Blog" do site principal (`ibaestudio-site`) aponta para cá, e o `/blog` de lá redireciona.
+**Live:** [blog.ibaestudio.com](https://blog.ibaestudio.com)
 
-## Como mexer
+A static site with no framework, no JavaScript of its own and no build step: HTML, CSS and the game covers. It follows
+the studio's house style (white background, Archivo for headings, Inter for body text, orange only on buttons, no
+emoji). Articles are written inside `gerar.py`, which generates every page. The articles are in Brazilian Portuguese.
+
+Live since 2026-10-04 at `https://blog.ibaestudio.com` (Vercel project linked to this repository: pushing to `main`
+deploys automatically). DNS is a `CNAME blog` record on Cloudflare. The "Blog" link on the main site
+(`ibaestudio-site`) points here, and `/blog` there redirects.
+
+## Highlights
+
+- **A generator that is also a linter**: `gerar.py` **refuses** articles with em dashes, emoji, dates outside
+  `YYYY-MM-DD`, a repeated `<h1>` in the body, or typical AI-generated filler phrases. Text that breaks the house
+  rules never becomes a page.
+- **A verifier** (`verificar.mjs`) for missing files, broken internal links, meta tags, sitemap and color contrast.
+- **RSS 2.0 feed** generated from the same source as the pages.
+- **Zero JavaScript shipped**: the whole site is HTML and CSS.
+
+## How to work on it
 
 ```bash
-# escreve (ou muda) o artigo dentro de gerar.py e regenera as páginas
+# write (or change) the article inside gerar.py and regenerate the pages
 python3 gerar.py
 
-# confere tudo: arquivo que falta, link quebrado, metatag, travessão, emoji, sitemap e contraste
+# check everything: missing files, broken links, meta tags, em dashes, emoji, sitemap and contrast
 node verificar.mjs
 
-# olha com o olho, em http://localhost:8095
+# preview at http://localhost:8095
 python3 -m http.server 8095
 ```
 
-O `gerar.py` é sensor também: ele **recusa** artigo com travessão, com emoji, com data fora do
-padrão `AAAA-MM-DD`, com `<h1>` repetido no corpo ou com tique de texto gerado ("Além disso",
-"Descubra como", "É importante ressaltar"). Texto que quebra a régua da casa não chega a virar
-página.
+## What is here
 
-## O que tem aqui
-
-| Arquivo | O que é |
+| File | What it is |
 | --- | --- |
-| `gerar.py` | Todo o conteúdo e o casco das páginas. É a fonte da verdade do blog. |
-| `index.html` | Lista de artigos. Gerado. |
-| `sitemap.xml` | Gerado junto com as páginas, uma URL por artigo. |
-| `rss.xml` | Feed RSS 2.0 (`/rss.xml`). Gerado do mesmo `ARTIGOS`, no máximo 20 itens, o mais novo no topo. Todo `<head>` declara o feed em `link rel="alternate"`; `www.ibaestudio.com/rss.xml` e `/feed.xml` redirecionam para cá (no `vercel.json` do `ibaestudio-site`). Regra: artigo novo entra no feed na mesma leva em que vira página, porque feed que aponta link morto é pior que feed ausente. |
-| `verificar.mjs` | Sensor: arquivos, links internos, metatags, travessão, emoji, sitemap e contraste. |
-| `styles.css` | Folha única. Nenhum arquivo JS. |
-| `vercel.json` | Cabeçalhos de cache e de segurança. Sem build, sem rewrite. |
+| `gerar.py` | All the content and the page shell. The blog's source of truth. |
+| `index.html` | Article list. Generated. |
+| `sitemap.xml` | Generated with the pages, one URL per article. |
+| `rss.xml` | RSS 2.0 feed (`/rss.xml`). Generated from the same `ARTIGOS` list, at most 20 items, newest first. Every `<head>` declares the feed with `link rel="alternate"`; `www.ibaestudio.com/rss.xml` and `/feed.xml` redirect here. Rule: a new article enters the feed in the same change that creates its page, because a feed pointing to a dead link is worse than no feed. |
+| `verificar.mjs` | Checker: files, internal links, meta tags, em dashes, emoji, sitemap and contrast. |
+| `styles.css` | Single stylesheet. No JS files. |
+| `vercel.json` | Cache and security headers. No build, no rewrites. |
 
-### Artigos
+### Articles
 
-Regra da Isis (04/10/2026): **um artigo por tema**. Os quatro textos da estreia (um por jogo e um
-sobre o processo) viraram um só, porque eram quatro artigos sobre o mesmo assunto. Os endereços
-antigos redirecionam para o artigo único (`vercel.json`).
+House rule: **one article per topic**. The four launch texts (one per game plus one about the process) were merged
+into one, since they covered the same subject. Old URLs redirect to the single article (`vercel.json`).
 
-1. `artigos/jogos-iba-tres-jogos-diarios.html`: o site de jogos inteiro, os três jogos, a
-   conferência por regra, o ano gerado antes e os cuidados que não aparecem na tela.
+1. `artigos/jogos-iba-tres-jogos-diarios.html`: the whole games site, the three games, rule-based checking, the year
+   generated in advance and the care that does not show on screen.
 
-Nenhum número dos artigos foi estimado: os que aparecem (74 arranjos válidos no tabuleiro do
-primeiro dia, 400 dias com solução única, 12.852 contas conferidas, 34 pares de contraste, teto de
-120 KB de JavaScript) saíram de execução, e a maior parte deles saiu de arquivo que está no
-repositório dos jogos, não da memória de quem escreveu.
+No number in the articles was estimated: the ones that appear (74 valid arrangements on the first day's board, 400
+days with a unique solution, 12,852 equations checked, 34 contrast pairs, a 120 KB JavaScript budget) came from running
+code, most of them from files in the games repository.
 
-## Como foi publicado (04/10/2026)
+## How it was published
 
-1. Projeto `blog-iba` criado na Vercel pela CLI logada no PC (`vercel link`, `vercel git connect`),
-   preset **Other**, sem build, sem variável de ambiente.
-2. `vercel domains add blog.ibaestudio.com blog-iba`. A Vercel pediu um CNAME próprio do projeto
-   (`5fe355496f8cc7a5.vercel-dns-017.com`), e não o genérico `cname.vercel-dns.com`.
-3. Registro `CNAME blog` na Cloudflare. **Cuidado medido:** `ibaestudio.com` tem um curinga (`*`);
-   o registro do `blog` precisa ser explícito para não servir conteúdo de outro projeto.
-4. Conferência: `curl -s https://blog.ibaestudio.com/` devolve o título do blog.
+1. `blog-iba` project created on Vercel with the CLI (`vercel link`, `vercel git connect`), preset **Other**, no build,
+   no environment variables.
+2. `vercel domains add blog.ibaestudio.com blog-iba`. Vercel asked for a project-specific CNAME rather than the
+   generic `cname.vercel-dns.com`.
+3. `CNAME blog` record on Cloudflare. **Watch out:** `ibaestudio.com` has a wildcard (`*`) record; the `blog` record
+   must be explicit so it does not serve another project's content.
+4. Check: `curl -s https://blog.ibaestudio.com/` returns the blog title.
 
-## O que já foi conferido
+## Already verified
 
-- `node verificar.mjs`: 0 problemas (arquivos, links internos, metatags, travessão, emoji, sitemap).
-- Contraste medido por script, nos pares de texto e de forma: todos acima do piso da casa (4,5:1
-  para texto, 3:1 para forma).
-- Páginas abertas no navegador em 390 px de largura e em 1280 px, sem erro de console, sem rolagem
-  horizontal e sem imagem quebrada.
-- Nenhum arquivo de JavaScript no blog: o site é HTML e CSS.
+- `node verificar.mjs`: 0 problems.
+- Contrast measured by script for text and shape pairs: all above the house floor (4.5:1 for text, 3:1 for shapes).
+- Pages opened in a browser at 390 px and 1280 px wide, with no console errors, no horizontal scroll and no broken
+  images.
+- No JavaScript files in the blog: the site is HTML and CSS.
